@@ -8,6 +8,8 @@
   },
   "scripts": {
     "build": "tsc",
+    "prebuild:deploy": "npm ci --include=dev",
+    "build:deploy": "npm run build",
     "start": "node dist/server.js",
     "test": "npm run build && node --test"
   },

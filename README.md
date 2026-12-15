@@ -11,6 +11,11 @@ npm install
 npm run build
 ```
 
+For deployment, use `npm run build:deploy` as the build command. It installs
+dependencies from the lockfile and compiles TypeScript. Set the start command to
+`node dist/server.js`. This server uses stdio and requires a host that can run it
+as an MCP subprocess.
+
 Configure your MCP client to launch the built server over stdio. Replace the example path with the absolute path on your machine.
 
 ```json
