@@ -11,19 +11,20 @@ npm install
 npm run build
 ```
 
-For deployment, use `npm run build:deploy` as the build command. It installs
+For deployment, set the root directory to the repository root (`.`) and use
+`npm run build:deploy` as the build command. It installs
 dependencies from the lockfile and compiles TypeScript. Set the start command to
-`node dist/server.js`. This server uses stdio and requires a host that can run it
-as an MCP subprocess.
+`node dist/server.js`. The server binds to `0.0.0.0` and uses the `PORT` environment
+variable, defaulting to `3000`.
 
-Configure your MCP client to launch the built server over stdio. Replace the example path with the absolute path on your machine.
+Configure your MCP client to use Streamable HTTP at `http://localhost:3000/mcp`.
+For a deployed server, use your host's public HTTPS URL with the same `/mcp` path.
 
 ```json
 {
   "mcpServers": {
     "todo": {
-      "command": "node",
-      "args": ["S:/tmp/todo-mcp/dist/server.js"]
+      "url": "http://localhost:3000/mcp"
     }
   }
 }
@@ -41,4 +42,4 @@ Configure your MCP client to launch the built server over stdio. Replace the exa
 
 Use the ID returned by `add_todo` to retrieve, edit, or remove that todo. Titles are trimmed and must contain at least one character. Unknown IDs return a tool error. The server has no accounts or authentication.
 
-Run `npm test` to build the server and exercise all five tools over stdio with the official MCP client.
+Run `npm test` to build the server and exercise all five tools over HTTP with the official MCP client.

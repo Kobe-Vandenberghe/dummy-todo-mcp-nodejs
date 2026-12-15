@@ -1,17 +1,35 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
-test("todo tools support CRUD and reject invalid requests", async (t) => {
+test("HTTP todo tools support CRUD and reject invalid requests", { timeout: 10000 }, async (t) => {
   const client = new Client({ name: "todo-test", version: "1.0.0" });
-  const transport = new StdioClientTransport({
-    command: process.execPath,
-    args: [fileURLToPath(new URL("../dist/server.js", import.meta.url))],
+  const server = spawn(process.execPath, [fileURLToPath(new URL("../dist/server.js", import.meta.url))], {
+    env: { ...process.env, PORT: "0" },
+    stdio: ["ignore", "pipe", "inherit"],
   });
-  t.after(() => client.close());
-  await client.connect(transport);
+  const lines = createInterface({ input: server.stdout });
+  t.after(async () => {
+    try {
+      await client.close();
+    } finally {
+      lines.close();
+      server.kill();
+    }
+  });
+  const [line] = await once(lines, "line", { signal: t.signal });
+  const listening = /^Listening on port (\d+)$/.exec(line);
+  assert.ok(listening, line);
+  const endpoint = new URL(`http://127.0.0.1:${listening[1]}/mcp`);
+  assert.equal((await fetch(new URL("/", endpoint))).status, 404);
+  assert.equal((await fetch(endpoint)).status, 405);
+  assert.equal((await fetch(endpoint, { headers: { Origin: "https://example.com" } })).status, 403);
+  await client.connect(new StreamableHTTPClientTransport(endpoint));
 
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(({ name }) => name).sort(), [
