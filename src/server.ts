@@ -93,6 +93,10 @@ function createTodoServer(): McpServer {
   return server;
 }
 
+if (!process.env.TODO_MCP_TOKEN) {
+  throw new Error("TODO_MCP_TOKEN must be set to a non-empty string.");
+}
+
 const port = Number(process.env.PORT ?? 3000);
 const httpServer = createServer(async (request, response) => {
   if (request.url?.split("?")[0] !== "/mcp") {

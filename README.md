@@ -1,3 +1,7 @@
+# Required: `TODO_MCP_TOKEN`
+
+Set the `TODO_MCP_TOKEN` environment variable to any non-empty string before starting the application. The application will not start if it is missing or empty. The value is not used for authentication.
+
 # Todo MCP server
 
 A Node.js and TypeScript MCP server with five todo tools. Each server process starts with an empty list and keeps its todos in memory until it exits.

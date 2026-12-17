@@ -7,10 +7,23 @@ import { test } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
+test("startup requires a non-empty TODO_MCP_TOKEN", async () => {
+  for (const value of [undefined, ""]) {
+    const env = { ...process.env, TODO_MCP_TOKEN: value };
+    if (value === undefined) delete env.TODO_MCP_TOKEN;
+    const server = spawn(process.execPath, [fileURLToPath(new URL("../dist/server.js", import.meta.url))], {
+      env,
+      stdio: "ignore",
+    });
+    const [code] = await once(server, "exit");
+    assert.notEqual(code, 0);
+  }
+});
+
 test("HTTP todo tools support CRUD and reject invalid requests", { timeout: 10000 }, async (t) => {
   const client = new Client({ name: "todo-test", version: "1.0.0" });
   const server = spawn(process.execPath, [fileURLToPath(new URL("../dist/server.js", import.meta.url))], {
-    env: { ...process.env, PORT: "0" },
+    env: { ...process.env, PORT: "0", TODO_MCP_TOKEN: "anything" },
     stdio: ["ignore", "pipe", "inherit"],
   });
   const lines = createInterface({ input: server.stdout });
